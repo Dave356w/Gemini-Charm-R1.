@@ -1,0 +1,26 @@
+# Signing material, private configuration and device data
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.der
+*.b64
+*.env
+.env*
+local.properties
+secrets/
+backup/
+*.img
+*.bin
+*.log
+*.db
+*.bak
+*.apk
+*.idsig
+*.aab
+*.class
+build/
+.DS_Store
+__pycache__/
