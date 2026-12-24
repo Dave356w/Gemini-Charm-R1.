@@ -4,6 +4,14 @@ A home screen built for the R1's 480 × 640 display, scroll wheel and side butto
 
 **[Install from source](docs/SETUP.md) · [Side button](docs/BUTTON.md) · [Recovery](docs/RECOVERY.md)**
 
+## Starting with a stock R1?
+
+Give your coding agent [AGENTS.md](AGENTS.md) and this prompt.
+
+> Read https://github.com/Dave356w/Gemini-Charm-R1./blob/main/AGENTS.md. Help me build Gemini Charm from a stock Rabbit R1. Check my computer and build the launcher first. Explain what needs my input and pause before any warranty, wipe, firmware or permission changes. Verify each step and give me a recovery plan.
+
+You can build the APK while the R1 stays on rabbitOS. [Rabbit’s developer mode](https://hole.rabbit.tech/support/article/unlock-bootloader-rabbit-r1) permanently voids the warranty. The Android conversion is a separate step.
+
 ## Tested on a physical Rabbit R1 · 10.9
 
 The project maintainer tested **every app installed on the development R1**, **Wi-Fi connectivity** and **Bluetooth audio with Apple AirPods**. All worked on that Android 14 setup. Tapping the star to start Gemini Live was also tested on the device.

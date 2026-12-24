@@ -28,4 +28,4 @@ Start with one R1 on a data cable. Keep the previous launcher installed and USB 
 
 ## Returning to rabbitOS
 
-Removing Charm leaves Android installed. Restoring firmware is a separate, potentially destructive operation. The project has **not** tested restoring a stock device. See [firmware resources](https://github.com/rabbit-hmi-oss/firmware). If the device cannot boot or your own backup is missing, stop before writing partitions. When asking for help, include the build, Charm version, last successful step and sanitized error. Omit device IDs, backups, account details and raw logs.
+Removing Charm leaves Android installed. Restoring firmware is a separate, potentially destructive operation. The project has **not** tested restoring a stock device. Start with [Rabbit’s official return-to-stock guidance](https://hole.rabbit.tech/support/article/unlock-bootloader-rabbit-r1). If the device cannot boot or your own backup is missing, stop before writing partitions. When asking for help, include the build, Charm version, last successful step and sanitized error. Omit device IDs, backups, account details and raw logs.

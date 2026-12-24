@@ -26,8 +26,10 @@ jobs:
         run: |
           set -euo pipefail
           if [[ ! -f "$ANDROID_HOME/platforms/android-34/android.jar" || ! -d "$ANDROID_HOME/build-tools/34.0.0" ]]; then
-            sdkmanager "platforms;android-34" "build-tools;34.0.0"
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
           fi
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          bash scripts/preflight.sh
           export CHARM_KEYSTORE="$RUNNER_TEMP/test.p12"
           export CHARM_SIGNING_PASSWORD="$(openssl rand -hex 24)"
           trap 'rm -f "$CHARM_KEYSTORE"' EXIT

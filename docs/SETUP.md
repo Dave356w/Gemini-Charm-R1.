@@ -1,24 +1,25 @@
 # Install Gemini Charm from source
 
+**Using a coding agent?** Start with [AGENTS.md](../AGENTS.md). Run `bash scripts/preflight.sh` to check your computer before connecting the R1.
+
 **Coming from a previous build?** The old signing key was public. This project uses your own private key. Android will reject an update signed by a different key. Before removing an older install, restore normal power-button behavior and switch to your previous Home app using [recovery](RECOVERY.md). Uninstalling deletes Charm's local data. A button override installed by another method needs its original reversal procedure.
 
 **New to Charm?** This is a launcher for an unlocked Android 14 Rabbit R1. There is no Creations QR code. Start with touch and leave the power key alone until Home works. Only one R1 has been used for development. A clean install from stock has not been validated.
 
-**Risk:** unlocking and flashing wipes the R1, can leave it unusable and may void the warranty. You do this at your own risk. Charm does not run on stock rabbitOS.
+**Risk:** unlocking and flashing wipes the R1, can leave it unusable and requires a separate recovery plan. You do this at your own risk. Charm does not run on stock rabbitOS.
 
 ## 1. Install Android 14
 
-This is not covered here. Follow a dedicated guide and read all of it first:
+First read [Rabbit’s official developer mode, unlock and stock recovery instructions](https://hole.rabbit.tech/support/article/unlock-bootloader-rabbit-r1). Rabbit states that enabling developer mode permanently voids the warranty. Back up personal data and confirm recovery options before unlocking. Enter account and device information only in Rabbit’s interface.
 
-- [LineageOS on the R1, by Doug Belshaw](https://substrate.dougbelshaw.com/rabbit-r1-android): unlock, flash and Google certification
-- [r1_escape](https://github.com/RabbitHoleEscapeR1/r1_escape): the unlock method that guide uses
+This repository builds the launcher. It does not provide a firmware installer. [Doug Belshaw’s LineageOS report](https://substrate.dougbelshaw.com/rabbit-r1-android) describes one community setup. Confirm compatibility with your own device before proceeding.
 
 | Item | Used for Charm |
 |---|---|
 | Image | `lineage-21.0-20250621-UNOFFICIAL-arm64_bgN` (Android 14, `userdebug`, with Google apps), from [Andy Yan's GSI builds](https://sourceforge.net/projects/andyyan-gsi/files/) |
 | Vendor partition | Rabbit's own Android 12 |
 
-Before flashing, back up everything except `userdata` and keep the copy somewhere permanent. It contains your R1's own IDs, so never publish it.
+Before unlocking or flashing, prepare a private device backup where supported and keep the copy somewhere permanent. It contains your R1's own IDs, so never publish it.
 
 Other images are untested.
 
@@ -35,7 +36,7 @@ adb shell getprop ro.build.version.release
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
 ```
 
-Expect one device marked **device** and Android **14**. Save the final package/activity line for [rollback](RECOVERY.md). If it shows a chooser, select a default launcher first and repeat. Keep that launcher installed.
+Alternatively, `bash scripts/preflight.sh --device` checks these conditions without printing serial numbers. Expect one device marked **device** and Android **14**. Save the final package/activity line for [rollback](RECOVERY.md). If it shows a chooser, select a default launcher first and repeat. Keep that launcher installed.
 
 Install the apps you want to use separately. Open Gemini and check that Live works before testing the shortcut.
 
