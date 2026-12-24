@@ -46,10 +46,12 @@ jobs:
           sudo chown "$USER" /dev/kvm
           sdkmanager "emulator" "system-images;android-34;default;x86_64" >/dev/null
           echo no | avdmanager create avd -n charm -k 'system-images;android-34;default;x86_64' --force
-          avdmanager list avd
+          export ANDROID_AVD_HOME="$(dirname "$(find "$HOME" -name charm.ini -print -quit)")"
+          test -f "$ANDROID_AVD_HOME/charm.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds
           "$ANDROID_HOME/emulator/emulator" -avd charm -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -skin 480x640 -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           trap 'tail -40 "$RUNNER_TEMP/emulator.log"' ERR
-          timeout 180 adb wait-for-device
+          timeout 80 adb wait-for-device
           timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell wm size 480x640
           adb shell wm density 160
@@ -82,7 +84,7 @@ jobs:
           home
           adb shell input tap 95 588
           shot inbox
-          adb emu kill
+          adb emu kill || true
           echo "::group::Preview PNG data"
           for file in screens/*.png; do
             echo "BEGIN-$file"
