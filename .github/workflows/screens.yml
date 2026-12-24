@@ -40,10 +40,13 @@ jobs:
       - name: Start an empty Android 14 emulator at R1 resolution
         run: |
           set -euo pipefail
-          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          sudo chown "$USER" /dev/kvm
           sdkmanager "emulator" "system-images;android-34;default;x86_64" >/dev/null
           echo no | avdmanager create avd -n charm -k 'system-images;android-34;default;x86_64' --force
-          echo 'hw.keyboard=yes' >> "$HOME/.android/avd/charm.avd/config.ini"
+          avdmanager list avd
           "$ANDROID_HOME/emulator/emulator" -avd charm -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -skin 480x640 -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           trap 'tail -40 "$RUNNER_TEMP/emulator.log"' ERR
           timeout 180 adb wait-for-device
@@ -80,6 +83,13 @@ jobs:
           adb shell input tap 95 588
           shot inbox
           adb emu kill
+          echo "::group::Preview PNG data"
+          for file in screens/*.png; do
+            echo "BEGIN-$file"
+            base64 -w 3000 "$file"
+            echo "END-$file"
+          done
+          echo "::endgroup::"
       - uses: actions/upload-artifact@v4
         with:
           name: launcher-screens
