@@ -1,0 +1,35 @@
+name: Launcher checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check source and run wheel tests
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -Ei '\.(keystore|jks|p12|pem|key|apk|img|db|pfx)$'; then exit 1; fi
+          bash -n scripts/grant.sh
+          sh -n scripts/r1_button.sh
+          mkdir -p "$RUNNER_TEMP/tests"
+          javac -d "$RUNNER_TEMP/tests" android-launcher/src/com/charm/launcher/WheelPolicy.java android-launcher/tests/WheelPolicyTest.java
+          java -ea -cp "$RUNNER_TEMP/tests" com.charm.launcher.WheelPolicyTest
+      - name: Build and verify with a disposable key
+        run: |
+          set -euo pipefail
+          if [[ ! -f "$ANDROID_HOME/platforms/android-34/android.jar" || ! -d "$ANDROID_HOME/build-tools/34.0.0" ]]; then
+            sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          fi
+          export CHARM_KEYSTORE="$RUNNER_TEMP/test.p12"
+          export CHARM_SIGNING_PASSWORD="$(openssl rand -hex 24)"
+          trap 'rm -f "$CHARM_KEYSTORE"' EXIT
+          keytool -genkeypair -storetype PKCS12 -keystore "$CHARM_KEYSTORE" -alias charm -keyalg RSA -keysize 3072 -validity 2 -dname "CN=CI" -storepass:env CHARM_SIGNING_PASSWORD
+          bash android-launcher/build_apk.sh
