@@ -1,0 +1,87 @@
+name: Capture launcher screens
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/screens.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    timeout-minutes: 14
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check source and run wheel tests
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -Ei '\.(keystore|jks|p12|pem|key|apk|img|db|pfx)$'; then exit 1; fi
+          bash -n scripts/grant.sh
+          sh -n scripts/r1_button.sh
+          mkdir -p "$RUNNER_TEMP/tests"
+          javac -d "$RUNNER_TEMP/tests" android-launcher/src/com/charm/launcher/WheelPolicy.java android-launcher/tests/WheelPolicyTest.java
+          java -ea -cp "$RUNNER_TEMP/tests" com.charm.launcher.WheelPolicyTest
+      - name: Build and verify with a disposable key
+        run: |
+          set -euo pipefail
+          if [[ ! -f "$ANDROID_HOME/platforms/android-34/android.jar" || ! -d "$ANDROID_HOME/build-tools/34.0.0" ]]; then
+            sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          fi
+          export CHARM_KEYSTORE="$RUNNER_TEMP/test.p12"
+          export CHARM_SIGNING_PASSWORD="$(openssl rand -hex 24)"
+          trap 'rm -f "$CHARM_KEYSTORE"' EXIT
+          keytool -genkeypair -storetype PKCS12 -keystore "$CHARM_KEYSTORE" -alias charm -keyalg RSA -keysize 3072 -validity 2 -dname "CN=CI" -storepass:env CHARM_SIGNING_PASSWORD
+          bash android-launcher/build_apk.sh
+      - name: Start an empty Android 14 emulator at R1 resolution
+        run: |
+          set -euo pipefail
+          sudo chmod 666 /dev/kvm
+          sdkmanager "emulator" "system-images;android-34;default;x86_64" >/dev/null
+          echo no | avdmanager create avd -n charm -k 'system-images;android-34;default;x86_64' --force
+          echo 'hw.keyboard=yes' >> "$HOME/.android/avd/charm.avd/config.ini"
+          "$ANDROID_HOME/emulator/emulator" -avd charm -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -skin 480x640 -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'tail -40 "$RUNNER_TEMP/emulator.log"' ERR
+          timeout 180 adb wait-for-device
+          timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell wm size 480x640
+          adb shell wm density 160
+          adb shell settings put system screen_off_timeout 600000
+          adb shell input keyevent 82
+          adb shell dumpsys battery unplug
+          adb shell dumpsys battery set level 82
+          adb install android-launcher/charm-launcher.apk
+          adb shell settings put secure enabled_accessibility_services com.charm.launcher/.LockService
+          adb shell settings put secure accessibility_enabled 1
+          adb shell cmd notification allow_listener com.charm.launcher/com.charm.launcher.MediaListener
+          adb shell cmd package set-home-activity com.charm.launcher/.MainActivity
+          mkdir screens
+          home() {
+            adb shell am start -W -n com.charm.launcher/.MainActivity
+            sleep 3
+          }
+          shot() {
+            sleep 2
+            adb shell dumpsys window | grep 'mCurrentFocus' || true
+            adb exec-out screencap -p > "screens/$1.png"
+          }
+          home
+          shot home
+          adb shell input tap 300 588
+          shot apps
+          home
+          adb shell input tap 427 588
+          shot controls
+          home
+          adb shell input tap 95 588
+          shot inbox
+          adb emu kill
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-screens
+          path: screens/*.png
+          retention-days: 3
