@@ -46,7 +46,7 @@ Install the apps you want to use separately. Open Gemini and check that Live wor
 | Google Clock | `com.google.android.deskclock` | Alarms and timers |
 | Aperture | `org.lineageos.aperture` | Camera |
 | Glimpse | `org.lineageos.glimpse` | Opening photos from Aperture |
-| Etar | `org.lineageos.etar` | Calendar. Google Calendar crashes on the R1 |
+| Etar | `org.lineageos.etar` | Agenda and calendar. An earlier test on the development R1 reported a Google Calendar crash |
 
 Set the system language to English: Charm finds the Gemini Live button and the alarm's Snooze and Stop buttons by their English names.
 
@@ -94,6 +94,11 @@ adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
 
 ## 5. Test before remapping
 
+See the [10.9 feature guide](../README.md#what-you-can-do-in-109) for supported controls. The maintainer tested Wi-Fi, AirPods and all apps installed on the development R1. To check your own setup, start with these steps.
+
+- Open Controls → Wi-Fi and select **Switch network**. Connect to your network and return to Controls to check the status.
+- Open Controls → Bluetooth → **Pair or manage in Settings**. Pair your AirPods or other headphones. Play audio, check that it comes through the headphones and roll the wheel to change the volume.
+- Pause playback, open Apps and launch each app you plan to use. Check that you can return Home.
 - Tap the star to open Gemini Live. End the session before continuing.
 - Pause playback. Roll down on Home to open Apps. Start music and check that the wheel now changes volume.
 - Tap Camera to open Aperture. Hold the tile for the selfie shortcut.
