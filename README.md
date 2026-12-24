@@ -4,11 +4,13 @@ A home screen built for the R1's 480 × 640 display, scroll wheel and side butto
 
 **[Install from source](docs/SETUP.md) · [Side button](docs/BUTTON.md) · [Recovery](docs/RECOVERY.md)**
 
-![Annotated R1 photo showing the Live, Music and Camera shortcuts](docs/media/tour.gif)
+## Launcher screens
 
-[Device photo](docs/media/r1.jpg) · [Home walkthrough](docs/media/home.mp4) · [Wheel walkthrough](docs/media/wheel.mp4)
+| Home | Apps | Controls |
+|:---:|:---:|:---:|
+| [![Home screen](docs/media/home.png)](docs/media/home.png) | [![Apps screen](docs/media/apps.png)](docs/media/apps.png) | [![Controls screen](docs/media/controls.png)](docs/media/controls.png) |
 
-Both silent walkthroughs use an annotated still from the device demo.
+Captured from the [10.9 launcher source](android-launcher/src/com/charm/launcher) running on an Android 14 emulator at the R1’s 480 × 640 resolution. Fonts, device status and installed apps can differ on physical hardware. Select a screenshot to view it full size.
 
 ## Before you start
 
