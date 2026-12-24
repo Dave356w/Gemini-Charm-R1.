@@ -78,7 +78,9 @@ jobs:
           shot home
           adb shell input tap 300 588
           shot apps
+          adb shell settings put system screen_off_timeout 60000
           home
+          adb shell settings put system screen_off_timeout 60000
           adb shell input tap 427 588
           shot controls
           home
